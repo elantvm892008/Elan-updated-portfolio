@@ -85,6 +85,7 @@ export default function PortfolioAssistant({
   onScrollRatio,
   onOpenProject,
   onOpenCertificate,
+  onOpenCV,
   onSelectCertificateIndex,
   onSetTheme
 }) {
@@ -449,6 +450,17 @@ export default function PortfolioAssistant({
       setTourPaused(true)
       stopSpeech()
       onOpenCertificate?.(action.value)
+    } else if (action.type === 'cv') {
+      setTourPaused(true)
+      stopSpeech()
+      onOpenCV?.()
+    } else if (action.type === 'download' && action.value?.url) {
+      const a = document.createElement('a')
+      a.href = action.value.url
+      a.download = action.value.name || 'Elanchezhiyan_V_CV.pdf'
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
     } else if (action.type === 'theme') {
       onSetTheme?.(action.value)
     } else if (action.type === 'url') {

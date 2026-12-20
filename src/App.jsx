@@ -5,6 +5,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   Award,
+  Download,
+  FileText,
   Github,
   Instagram,
   Linkedin,
@@ -130,6 +132,7 @@ export default function App() {
   const [activeCertIdx, setActiveCertIdx] = useState(0)
   const [selectedCert, setSelectedCert] = useState(null)
   const [selectedProject, setSelectedProject] = useState(null)
+  const [cvOpen, setCvOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [metricCounts, setMetricCounts] = useState(() => metrics.map((m) => m.value))
   const [ripples, setRipples] = useState([])
@@ -348,12 +351,13 @@ export default function App() {
       if (e.key === 'Escape') {
         if (selectedProject) setSelectedProject(null)
         if (selectedCert) setSelectedCert(null)
+        if (cvOpen) setCvOpen(false)
         if (mobileMenuOpen) setMobileMenuOpen(false)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [selectedProject, selectedCert, mobileMenuOpen])
+  }, [selectedProject, selectedCert, cvOpen, mobileMenuOpen])
 
   const scrollToRatio = (ratio) => {
     setMobileMenuOpen(false)
@@ -524,6 +528,9 @@ export default function App() {
                 {label}
               </button>
             ))}
+            <button type="button" onClick={() => setCvOpen(true)}>
+              CV
+            </button>
           </nav>
 
           <button
@@ -537,6 +544,19 @@ export default function App() {
           >
             {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
           </button>
+
+          <a
+            className="pill-cv-dl"
+            href={profile.resume}
+            download={profile.resumeDownloadName}
+            aria-label="Download CV"
+            title="Download CV (PDF)"
+            onPointerMove={onMagneticMove}
+            onPointerLeave={onMagneticLeave}
+          >
+            <Download size={14} />
+            <span>CV</span>
+          </a>
 
           <a
             className="pill-cta"
@@ -576,6 +596,15 @@ export default function App() {
               {label}
             </button>
           ))}
+          <a
+            href={profile.resume}
+            download={profile.resumeDownloadName}
+            className="mobile-drawer__cv"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <span>06</span>
+            Download CV <Download size={18} />
+          </a>
         </nav>
       </div>
 
@@ -1047,6 +1076,24 @@ export default function App() {
             <div className="contact-right">
               <a
                 className="gold-button"
+                href={profile.resume}
+                download={profile.resumeDownloadName}
+                onPointerMove={onMagneticMove}
+                onPointerLeave={onMagneticLeave}
+              >
+                <Download size={15} /> Download CV
+              </a>
+              <button
+                type="button"
+                className="outline-button"
+                onClick={() => setCvOpen(true)}
+                onPointerMove={onMagneticMove}
+                onPointerLeave={onMagneticLeave}
+              >
+                <FileText size={15} /> Preview CV
+              </button>
+              <a
+                className="outline-button"
                 href={profile.phoneHref}
                 onPointerMove={onMagneticMove}
                 onPointerLeave={onMagneticLeave}
@@ -1068,6 +1115,67 @@ export default function App() {
 
       {/* NATIVE SCROLL TRACK */}
       <div className="scroll-track" aria-hidden="true" />
+
+      {/* CV MODAL */}
+      {cvOpen && (
+        <div
+          className="project-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-cv-title"
+          onClick={() => setCvOpen(false)}
+        >
+          <div className="project-modal cv-modal" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="project-modal__close"
+              aria-label="Close CV preview"
+              onClick={() => setCvOpen(false)}
+            >
+              <X size={18} />
+            </button>
+
+            <iframe
+              src={`${profile.resume}#view=FitH`}
+              title="Elanchezhiyan V Curriculum Vitae"
+              className="cv-modal-frame"
+            />
+
+            <div className="project-modal__body">
+              <span className="eyebrow">CURRICULUM VITAE · PDF</span>
+              <h3 id="modal-cv-title">{profile.name}</h3>
+              <p className="cert-issuer">
+                B.E. Computer Science &amp; Engineering (AI &amp; ML) · KPR Institute of Engineering and Technology
+              </p>
+              <p>
+                First-Year AIML undergraduate with hands-on Python, OpenCV, NLP, and supervised ML projects alongside certifications from AWS, IBM SkillsBuild, Google for Education, and MathWorks.
+              </p>
+              <div className="chips">
+                <span>Class XII · 89.83%</span>
+                <span>Class X · 89.4%</span>
+                <span>English &amp; Tamil</span>
+              </div>
+              <div className="project-modal__links">
+                <a
+                  className="gold-button"
+                  href={profile.resume}
+                  download={profile.resumeDownloadName}
+                >
+                  <Download size={15} /> Download CV
+                </a>
+                <a
+                  className="outline-button"
+                  href={profile.resume}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Open PDF <ArrowUpRight size={14} />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* CERTIFICATE DETAIL MODAL */}
       {selectedCert && (
@@ -1195,10 +1303,11 @@ export default function App() {
         readyForIntro={portraitVisible}
         reducedMotion={reducedMotion}
         isTabHidden={isTabHidden}
-        hideTrigger={Boolean(selectedProject || selectedCert || mobileMenuOpen)}
+        hideTrigger={Boolean(selectedProject || selectedCert || cvOpen || mobileMenuOpen)}
         onNavigate={(section) => scrollTo(section)}
         onScrollRatio={(ratio) => scrollToRatio(ratio)}
         onSetTheme={(nextTheme) => setTheme(nextTheme)}
+        onOpenCV={() => setCvOpen(true)}
         onSelectCertificateIndex={(idx) => {
           setCertCategory('All')
           setActiveCertIdx(idx)

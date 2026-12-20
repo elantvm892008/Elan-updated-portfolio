@@ -11,11 +11,12 @@ export const profile = {
   phone: '8610975189',
   phoneDisplay: 'Get in Touch',
   phoneHref: 'tel:+918610975189',
-  email: '', // Optional: add your email address here if you want an email button
+  email: 'elantvm892008@gmail.com',
   github: 'https://github.com/elantvm892008',
   linkedin: 'https://www.linkedin.com/in/elanchezhiyan-v-a47b5a407?utm_source=share_via&utm_content=profile&utm_medium=member_android',
   instagram: 'https://www.instagram.com/satorunyther_08?hvrq=MTBqeXBhczZxNmV1ag==',
-  resume: '/resume.pdf'
+  resume: '/Elanchezhiyan_V_CV.pdf',
+  resumeDownloadName: 'Elanchezhiyan_V_CV.pdf'
 }
 
 export const projects = [

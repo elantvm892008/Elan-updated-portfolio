@@ -424,6 +424,27 @@ main[data-theme='light'] .grain {
   border-color: var(--accent);
 }
 
+.pill-cv-dl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 9999px;
+  border: 1px solid var(--nav-border);
+  background: var(--glass-bg);
+  color: var(--accent);
+  font: 500 11px 'DM Mono', monospace;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.pill-cv-dl:hover {
+  border-color: var(--accent);
+  background: var(--nav-bg);
+}
+
 .pill-cta {
   text-decoration: none;
   padding: 7px 14px;
@@ -436,7 +457,28 @@ main[data-theme='light'] .grain {
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
-main[data-theme='light'] .pill-cta {
+main[data-theme='light'] .pill-cv-dl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 9999px;
+  border: 1px solid var(--nav-border);
+  background: var(--glass-bg);
+  color: var(--accent);
+  font: 500 11px 'DM Mono', monospace;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.pill-cv-dl:hover {
+  border-color: var(--accent);
+  background: var(--nav-bg);
+}
+
+.pill-cta {
   color: #faf6ee;
 }
 
@@ -506,7 +548,8 @@ main[data-theme='light'] .pill-cta {
   width: min(300px, 80vw);
 }
 
-.mobile-drawer nav button {
+.mobile-drawer nav button,
+.mobile-drawer__cv {
   display: flex;
   align-items: baseline;
   gap: 16px;
@@ -517,9 +560,16 @@ main[data-theme='light'] .pill-cta {
   text-align: left;
   font: 28px 'Instrument Serif', serif;
   color: var(--ink);
+  text-decoration: none;
 }
 
-.mobile-drawer nav button span {
+.mobile-drawer__cv svg {
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.mobile-drawer nav button span,
+.mobile-drawer__cv span {
   font: 12px 'DM Mono', monospace;
   color: var(--accent);
 }
@@ -1364,6 +1414,21 @@ main[data-theme='light'] .highlights-marquee-bg {
   margin: 12px 0 24px;
 }
 
+.contact-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.cv-modal-frame {
+  width: 100%;
+  height: 410px;
+  border-radius: 10px;
+  border: 1px solid var(--nav-border);
+  background: #f8f5ee;
+}
+
 .socials {
   display: flex;
   flex-wrap: wrap;
@@ -1728,7 +1793,8 @@ main[data-theme='light'] .project-modal img {
     font-size: clamp(20px, 5.4vw, 28px);
   }
 
-  .cert-modal-frame {
+  .cert-modal-frame,
+  .cv-modal-frame {
     height: 240px;
   }
 
@@ -2216,7 +2282,28 @@ main[data-theme='light'] .ai-input-row button {
     padding: 4px 6px 4px 8px;
   }
 
-  .pill-cta {
+  .pill-cv-dl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 9999px;
+  border: 1px solid var(--nav-border);
+  background: var(--glass-bg);
+  color: var(--accent);
+  font: 500 11px 'DM Mono', monospace;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.pill-cv-dl:hover {
+  border-color: var(--accent);
+  background: var(--nav-bg);
+}
+
+.pill-cta {
     padding: 7px 11px;
     font-size: 10px;
   }

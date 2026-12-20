@@ -131,6 +131,14 @@ export function suggestActionsForQuery(query) {
     actions.push({ label: 'Go to Contact', type: 'section', value: 'contact' })
   }
 
+  if (/\b(cv|resume|curriculum|download)\b/.test(q)) {
+    actions.push({
+      label: 'Download CV',
+      type: 'download',
+      value: { url: profile.resume, name: profile.resumeDownloadName }
+    })
+  }
+
   return actions.slice(0, 3)
 }
 
@@ -172,10 +180,21 @@ export function answerWithLocalAI(query) {
     }
   }
 
+  if (/\b(cv|resume|curriculum\s+vitae|biodata|download)\b/.test(q)) {
+    return {
+      reply: `You can preview ${profile.name}'s full 1-page CV right here or download it as a PDF (${profile.resumeDownloadName}).`,
+      actions: [
+        { label: 'Download CV', type: 'download', value: { url: profile.resume, name: profile.resumeDownloadName } },
+        { label: 'Preview CV', type: 'cv', value: 'open' }
+      ]
+    }
+  }
+
   if (/\b(contact|phone|call|number|reach|hire|github|linkedin|instagram|location|where)\b/.test(q)) {
     return {
-      reply: `${profile.name} is based in ${profile.location}. You can call +91 ${profile.phone}, browse repositories on GitHub (elantvm892008), or connect via LinkedIn.`,
+      reply: `${profile.name} is based in ${profile.location}. You can call +91 ${profile.phone}, email ${profile.email}, download his CV, or connect via GitHub and LinkedIn.`,
       actions: [
+        { label: 'Download CV', type: 'download', value: { url: profile.resume, name: profile.resumeDownloadName } },
         { label: 'Go to Contact', type: 'section', value: 'contact' },
         { label: 'Open GitHub', type: 'url', value: profile.github }
       ]
