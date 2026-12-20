@@ -941,7 +941,7 @@ main[data-theme='light'] .hero-bottom__loc span {
 }
 
 .work-copy {
-  width: min(460px, 90vw);
+  width: min(420px, 42vw);
   text-shadow: var(--text-shadow);
 }
 
@@ -1600,7 +1600,7 @@ main[data-theme='light'] .project-modal img {
   }
 }
 
-/* Mobile Responsive */
+/* Mobile & Tablet Responsive (< 900px) */
 @media (max-width: 900px) {
   .desktop-nav,
   .chapter-hud {
@@ -1611,54 +1611,214 @@ main[data-theme='light'] .project-modal img {
     display: inline-flex;
   }
 
-  .project-modal {
-    grid-template-columns: 1fr;
+  .stage {
+    padding: 0 5vw;
   }
 
-  .stage--work,
-  .stage--certificates {
-    justify-content: flex-end;
-    padding-bottom: 5vh;
-    background: linear-gradient(to top, rgba(8, 8, 7, 0.92) 30%, rgba(8, 8, 7, 0.52) 56%, transparent 76%);
+  .hero-portrait-stage {
+    width: min(44dvh, 76vw);
+    bottom: 148px;
   }
 
-  main[data-theme='light'] .stage--work,
-  main[data-theme='light'] .stage--certificates {
-    background: linear-gradient(to top, rgba(242, 238, 229, 0.95) 30%, rgba(242, 238, 229, 0.65) 56%, transparent 76%);
-  }
-
-  .work-copy,
-  .certificates-panel {
-    width: 100%;
-    margin: 0;
-    padding: 16px 0 0;
-  }
-
-  .cert-modal-frame {
-    height: 260px;
-  }
-
-  .toolkit-left {
-    max-width: 100%;
+  .hero-portrait-img {
+    max-height: 44dvh;
   }
 
   .hero-bottom {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    padding-bottom: 142px;
+    align-items: flex-end;
+    gap: 10px;
   }
 
   .hero-bottom p {
-    max-width: 100%;
+    max-width: 48%;
   }
 
-  .hero-bottom__loc {
-    text-align: left;
+  .hero-bottom strong {
+    font-size: clamp(16px, 4.4vw, 20px);
+  }
+
+  .project-modal {
+    grid-template-columns: 1fr;
+    padding: 20px;
+    gap: 16px;
+    max-height: 88dvh;
+  }
+
+  .project-modal img {
+    max-height: 220px;
+  }
+
+  .stage--work,
+  .stage--toolkit,
+  .stage--certificates {
+    justify-content: flex-end;
+    align-items: stretch;
+    padding-bottom: 144px;
+    background: linear-gradient(
+      to top,
+      rgba(8, 8, 7, 0.94) 36%,
+      rgba(8, 8, 7, 0.66) 58%,
+      transparent 80%
+    );
+  }
+
+  main[data-theme='light'] .stage--work,
+  main[data-theme='light'] .stage--toolkit,
+  main[data-theme='light'] .stage--certificates {
+    background: linear-gradient(
+      to top,
+      rgba(242, 238, 229, 0.96) 36%,
+      rgba(242, 238, 229, 0.74) 58%,
+      transparent 80%
+    );
+  }
+
+  .work-copy,
+  .certificates-panel,
+  .toolkit-left {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 12px 0 0;
+  }
+
+  .work-copy h2,
+  .toolkit-left h2 {
+    font-size: clamp(26px, 6.8vw, 36px);
+    margin: 8px 0;
+  }
+
+  .work-copy p,
+  .cert-detail {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .chips {
+    margin-top: 12px;
+    gap: 6px;
+  }
+
+  .work-copy__actions,
+  .cert-actions-row {
+    margin-top: 14px;
+  }
+
+  .toolkit-categories button {
+    padding: 10px 4px;
+  }
+
+  .cert-filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .cert-filter-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cert-filter-row button {
+    flex-shrink: 0;
+  }
+
+  .cert-card-copy h3 {
+    font-size: clamp(20px, 5.4vw, 28px);
+  }
+
+  .cert-modal-frame {
+    height: 240px;
+  }
+
+  .stage--numbers {
+    padding: 12vh 5vw 142px;
+  }
+
+  .numbers-head h2,
+  .highlights-head h2 {
+    font-size: clamp(32px, 8vw, 48px);
+  }
+
+  .numbers-accolades {
+    gap: 12px;
+  }
+
+  .numbers-accolades strong {
+    font-size: 18px;
+  }
+
+  .projected-metric strong {
+    font-size: clamp(20px, 5.2vw, 28px);
+  }
+
+  .projected-metric span {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+
+  .projected-skill {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+
+  .stage--highlights {
+    padding: 12vh 5vw 142px;
+  }
+
+  .stage--contact {
+    padding: 0 5vw 132px;
+  }
+
+  .contact-layout {
+    margin-bottom: 24px;
+    gap: 18px;
+  }
+
+  .contact-left h2 {
+    font-size: clamp(34px, 8.6vw, 52px);
+    margin: 8px 0 16px;
   }
 
   .stage--contact footer {
     justify-content: center;
     text-align: center;
+    padding: 14px 0 4px;
+  }
+}
+
+/* Laptop / Compact Desktop Widths (901px - 1180px) */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .stage {
+    padding: 0 4vw;
+  }
+
+  .stage--work,
+  .stage--certificates {
+    padding: 0 5vw;
+  }
+
+  .work-copy,
+  .certificates-panel {
+    width: min(390px, 38vw);
+  }
+}
+
+/* Shorter Laptop Screens (height <= 760px) */
+@media (max-height: 760px) and (min-width: 901px) {
+  .hero-portrait-img {
+    max-height: 66vh;
+  }
+
+  .stage--numbers,
+  .stage--highlights {
+    padding-top: 11vh;
+    padding-bottom: 6vh;
+  }
+
+  .contact-layout {
+    margin-bottom: 6vh;
   }
 }
 
@@ -2051,6 +2211,16 @@ main[data-theme='light'] .ai-input-row button {
 }
 
 @media (max-width: 600px) {
+  .pill-topbar {
+    gap: 6px;
+    padding: 4px 6px 4px 8px;
+  }
+
+  .pill-cta {
+    padding: 7px 11px;
+    font-size: 10px;
+  }
+
   .ai-fab-group {
     right: 12px;
     bottom: 12px;
@@ -2073,7 +2243,19 @@ main[data-theme='light'] .ai-input-row button {
     right: 12px;
     bottom: 12px;
     width: calc(100vw - 24px);
-    height: min(72vh, 520px);
+    height: min(72dvh, 520px);
+  }
+}
+
+@media (max-width: 400px) {
+  .hero-bottom {
+    font-size: 10px;
+  }
+
+  .ella-hud__controls button {
+    height: 24px;
+    min-width: 24px;
+    padding: 0 5px;
   }
 }
 

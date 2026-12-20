@@ -922,7 +922,7 @@ function MeteorShower({ cameraZRef, isLight, reducedMotion }) {
   )
 }
 
-function ParticleWord({ cameraZRef, loaded, isLight, reducedMotion }) {
+function ParticleWord({ cameraZRef, loaded, isLight, isMobile, reducedMotion }) {
   const points = useRef()
   const matRef = useRef()
   const introElapsed = useRef(0)
@@ -1005,9 +1005,9 @@ function ParticleWord({ cameraZRef, loaded, isLight, reducedMotion }) {
   useEffect(() => () => geometry.dispose(), [geometry])
 
   const responsiveScale = useMemo(() => {
-    const targetSpan = Math.min(viewport.width * 0.86, 14.8)
-    return THREE.MathUtils.clamp(targetSpan / 15.2, 0.34, 1.02)
-  }, [viewport.width])
+    const targetSpan = Math.min(viewport.width * (isMobile ? 0.78 : 0.85), 14.6)
+    return THREE.MathUtils.clamp(targetSpan / 15.2, 0.3, 1.02)
+  }, [viewport.width, isMobile])
 
   useFrame((state, delta) => {
     if (!points.current) return
@@ -1046,7 +1046,7 @@ function ParticleWord({ cameraZRef, loaded, isLight, reducedMotion }) {
   })
 
   return (
-    <points ref={points} geometry={geometry} position={[0, 1.02, 0]} scale={responsiveScale}>
+    <points ref={points} geometry={geometry} position={[0, isMobile ? 1.55 : 1.02, 0]} scale={responsiveScale}>
       <pointsMaterial
         ref={matRef}
         color={isLight ? '#845612' : '#f2e6cf'}
@@ -1114,8 +1114,11 @@ function GlowingParticleHaloRing({ cameraZRef, isLight, reducedMotion }) {
 
   useFrame((state, delta) => {
     if (!groupRef.current) return
-    const dist = Math.abs(cameraZRef.current - -26)
-    const vis = THREE.MathUtils.clamp(1 - (dist - 8) / 14, 0, 1)
+    const camZ = cameraZRef.current
+    const frontDist = camZ - -38
+    const dist = Math.abs(camZ - -26)
+    const frontGate = THREE.MathUtils.clamp((frontDist - 4.5) / 4.5, 0, 1)
+    const vis = frontDist > 4.5 ? THREE.MathUtils.clamp(1 - (dist - 8) / 14, 0, 1) * frontGate : 0
     groupRef.current.visible = vis > 0.01
     const t = state.clock.elapsedTime
     const pulse = reducedMotion ? 1 : 0.9 + 0.1 * Math.sin(t * 1.1)
@@ -1285,12 +1288,12 @@ function ProjectTablet({
     const camZ = cameraZRef.current
     const distToTablet = camZ - position[2]
     let vis = 0
-    if (distToTablet > 2 && distToTablet <= 44) {
-      vis = distToTablet <= 15
-        ? THREE.MathUtils.clamp((distToTablet - 2) / 6, 0, 1)
-        : THREE.MathUtils.clamp(1 - (distToTablet - 15) / 28, 0.14, 1)
-      if (distToTablet > 38) {
-        vis *= THREE.MathUtils.clamp(1 - (distToTablet - 38) / 6, 0, 1)
+    if (distToTablet > 5 && distToTablet <= 40) {
+      vis = distToTablet <= 14
+        ? THREE.MathUtils.clamp((distToTablet - 5) / 5.5, 0, 1)
+        : THREE.MathUtils.clamp(1 - (distToTablet - 14) / 24, 0.12, 1)
+      if (distToTablet > 32) {
+        vis *= THREE.MathUtils.clamp(1 - (distToTablet - 32) / 8, 0, 1)
       }
     }
 
@@ -1343,7 +1346,12 @@ function ProjectTablet({
           side={THREE.DoubleSide}
         />
       </mesh>
-      <group ref={innerRef} position={[0, position[1], 0]} rotation={[0, rotY, 0]}>
+      <group
+        ref={innerRef}
+        position={[0, position[1], 0]}
+        rotation={[0, rotY, 0]}
+        scale={isMobile ? 0.78 : 1}
+      >
         <mesh ref={haloRef} position={[0, 0, -0.18]}>
           <torusGeometry args={[2.35, 0.01, 8, 96]} />
           <meshBasicMaterial
@@ -1492,16 +1500,19 @@ function ToolkitNeuralSphere({
     skillAnchors.forEach((anchor, i) => {
       const el = skillLabelRefs?.current?.[i]
       if (!el) return
-      if (vis <= 0.02) {
+      if (vis <= 0.16) {
         el.style.opacity = '0'
         return
       }
       worldVec.copy(anchor).applyMatrix4(groupRef.current.matrixWorld)
       worldVec.project(state.camera)
-      const x = (worldVec.x * 0.5 + 0.5) * state.size.width
-      const y = (-worldVec.y * 0.5 + 0.5) * state.size.height
+      const padX = isMobile ? 60 : 96
+      const rawX = (worldVec.x * 0.5 + 0.5) * state.size.width
+      const rawY = (-worldVec.y * 0.5 + 0.5) * state.size.height
+      const x = Math.max(padX, Math.min(state.size.width - padX, rawX))
+      const y = Math.max(88, Math.min(isMobile ? state.size.height * 0.55 : state.size.height - 96, rawY))
       const isLit = !activeItems || activeItems.includes(skills[i])
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -120%)`
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`
       el.style.opacity = String((isLit ? 0.94 : 0.28) * vis)
       el.classList.toggle('is-highlighted', Boolean(activeItems && isLit))
     })
@@ -1513,8 +1524,8 @@ function ToolkitNeuralSphere({
     <group ref={outerRef}>
       <group
         ref={groupRef}
-        position={[centerPos.x, centerPos.y, centerPos.z]}
-        scale={isMobile ? 0.72 : 1}
+        position={[centerPos.x, isMobile ? 0.95 : centerPos.y, centerPos.z]}
+        scale={isMobile ? 0.66 : 1}
       >
         <mesh>
           <icosahedronGeometry args={[1.15, 1]} />
@@ -1554,7 +1565,7 @@ function NumberMonoliths({ cameraZRef, isLight, isMobile, reducedMotion, metricL
   const pulseRingMatRef = useRef()
   const capMatRefs = useRef([])
   const worldVec = useMemo(() => new THREE.Vector3(), [])
-  const xPositions = isMobile ? [-1.65, -0.55, 0.55, 1.65] : [-2.65, -0.88, 0.88, 2.65]
+  const xPositions = isMobile ? [-1.52, -0.5, 0.5, 1.52] : [-3.15, -1.05, 1.05, 3.15]
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05)
@@ -1571,25 +1582,29 @@ function NumberMonoliths({ cameraZRef, isLight, isMobile, reducedMotion, metricL
       pulseRingMatRef.current.opacity = (1 - wave) * 0.34 * vis
     }
 
-    const active = dist < 16
+    const active = dist < 22
     metrics.forEach((m, i) => {
       const barGroup = barRefs.current[i]
       if (!barGroup) return
-      const targetScale = active || reducedMotion ? 1 : 0.08
-      barGroup.scale.y = THREE.MathUtils.damp(barGroup.scale.y, targetScale, 4.5, dt)
+      const targetScale = active || reducedMotion ? 1 : 0.14
+      barGroup.scale.y = THREE.MathUtils.damp(barGroup.scale.y, targetScale, 7.2, dt)
       if (capMatRefs.current[i]) capMatRefs.current[i].opacity = vis
 
       const el = metricLabelRefs?.current?.[i]
       if (!el) return
-      if (vis <= 0.02) {
+      if (vis <= 0.34) {
         el.style.opacity = '0'
         return
       }
-      const topY = -2.0 + m.height * barGroup.scale.y + 0.52
+      const mobileStagger = isMobile && i % 2 === 1 ? 0.65 : 0.08
+      const topY = -2.0 + m.height * barGroup.scale.y + 0.5 + mobileStagger
       worldVec.set(xPositions[i], topY, -265)
       worldVec.project(state.camera)
-      const x = (worldVec.x * 0.5 + 0.5) * state.size.width
-      const y = (-worldVec.y * 0.5 + 0.5) * state.size.height
+      const padX = isMobile ? 52 : 84
+      const rawX = (worldVec.x * 0.5 + 0.5) * state.size.width
+      const rawY = (-worldVec.y * 0.5 + 0.5) * state.size.height
+      const x = Math.max(padX, Math.min(state.size.width - padX, rawX))
+      const y = Math.max(94, Math.min(isMobile ? state.size.height * 0.68 : state.size.height - 110, rawY))
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`
       el.style.opacity = String(vis)
     })
@@ -1928,9 +1943,9 @@ function FlyThroughPortals({ cameraZRef, pointer, isLight, isMobile, reducedMoti
 
       <group
         ref={plaqueGroupRef}
-        position={[isMobile ? 0 : 1.75, isMobile ? 0.92 : 0.28, -303]}
+        position={[isMobile ? 0 : 1.75, isMobile ? 1.18 : 0.28, -303]}
         rotation={[0, isMobile ? 0 : -0.18, 0]}
-        scale={isMobile ? 0.68 : 1}
+        scale={isMobile ? 0.72 : 1}
       >
         <mesh>
           <boxGeometry args={[3.48, 2.66, 0.08]} />
@@ -1998,8 +2013,11 @@ function FocusCards3D({ cameraZRef, pointer, isLight, isMobile, reducedMotion, a
   useFrame((state, delta) => {
     if (!outerRef.current) return
     const dt = Math.min(delta, 0.05)
-    const dist = Math.abs(cameraZRef.current - -366)
-    const vis = THREE.MathUtils.clamp(1 - (dist - 10) / 14, 0, 1)
+    const camZ = cameraZRef.current
+    const frontDist = camZ - -377
+    const dist = Math.abs(camZ - -366)
+    const frontGate = THREE.MathUtils.clamp((frontDist - 5.5) / 5.5, 0, 1)
+    const vis = frontDist > 5.5 ? THREE.MathUtils.clamp(1 - (dist - 10) / 14, 0, 1) * frontGate : 0
     outerRef.current.visible = vis > 0.01
 
     if (glowMatRef.current) glowMatRef.current.opacity = (isLight ? 0.35 : 0.85) * vis
@@ -2055,7 +2073,7 @@ function FocusCards3D({ cameraZRef, pointer, isLight, isMobile, reducedMotion, a
   const spriteBlend = isLight ? THREE.NormalBlending : THREE.AdditiveBlending
 
   return (
-    <group ref={outerRef} position={[0, -0.1, -377]}>
+    <group ref={outerRef} position={[0, isMobile ? 0.35 : -0.1, -377]} scale={isMobile ? 0.72 : 1}>
       <sprite scale={[6.2, 6.2, 1]} position={[0, 0, -0.4]}>
         <spriteMaterial
           ref={glowMatRef}
@@ -2263,7 +2281,7 @@ export default function Universe({
       fogRef.current.color.lerpColors(darkBg, lightBg, themeMixRef.current)
     }
 
-    const dampSpeed = reducedMotion ? 14 : 4.2
+    const dampSpeed = reducedMotion ? 16 : 7.0
     cameraZRef.current = THREE.MathUtils.damp(
       cameraZRef.current,
       cameraTargetZRef.current,
@@ -2273,17 +2291,21 @@ export default function Universe({
     cameraXRef.current = THREE.MathUtils.damp(
       cameraXRef.current,
       cameraTargetXRef.current,
-      3.5,
+      5.5,
       dt
     )
 
+    const aspect = state.size.width / Math.max(1, state.size.height)
+    const baseFov = aspect < 0.72 ? 64 : aspect < 1.05 ? 56 : 48
+
     if (scrollVelocityRef) {
       scrollVelocityRef.current = THREE.MathUtils.damp(scrollVelocityRef.current, 0, 5, dt)
-      if (!reducedMotion) {
-        const targetFov = 48 + Math.min(7.5, Math.abs(scrollVelocityRef.current) * 0.09)
-        state.camera.fov = THREE.MathUtils.damp(state.camera.fov, targetFov, 5, dt)
-        state.camera.updateProjectionMatrix()
-      }
+      const warpBoost = reducedMotion ? 0 : Math.min(7.5, Math.abs(scrollVelocityRef.current) * 0.09)
+      state.camera.fov = THREE.MathUtils.damp(state.camera.fov, baseFov + warpBoost, 5, dt)
+      state.camera.updateProjectionMatrix()
+    } else if (Math.abs(state.camera.fov - baseFov) > 0.1) {
+      state.camera.fov = THREE.MathUtils.damp(state.camera.fov, baseFov, 5, dt)
+      state.camera.updateProjectionMatrix()
     }
 
     const px = !isMobile && !reducedMotion && pointer?.current ? pointer.current.x : 0
@@ -2305,11 +2327,11 @@ export default function Universe({
   })
 
   const slabPositions = [
-    { pos: [isMobile ? 0 : -2.15, 0.15, -77], rotY: isMobile ? 0 : 0.22 },
-    { pos: [isMobile ? 0 : 2.15, 0.15, -105], rotY: isMobile ? 0 : -0.22 },
-    { pos: [isMobile ? 0 : -2.15, 0.15, -133], rotY: isMobile ? 0 : 0.22 },
-    { pos: [isMobile ? 0 : 2.15, 0.15, -161], rotY: isMobile ? 0 : -0.22 },
-    { pos: [isMobile ? 0 : -2.15, 0.15, -189], rotY: isMobile ? 0 : 0.22 }
+    { pos: [isMobile ? 0 : -2.45, isMobile ? 1.08 : 0.15, -77], rotY: isMobile ? 0 : 0.22 },
+    { pos: [isMobile ? 0 : 2.45, isMobile ? 1.08 : 0.15, -105], rotY: isMobile ? 0 : -0.22 },
+    { pos: [isMobile ? 0 : -2.45, isMobile ? 1.08 : 0.15, -133], rotY: isMobile ? 0 : 0.22 },
+    { pos: [isMobile ? 0 : 2.45, isMobile ? 1.08 : 0.15, -161], rotY: isMobile ? 0 : -0.22 },
+    { pos: [isMobile ? 0 : -2.45, isMobile ? 1.08 : 0.15, -189], rotY: isMobile ? 0 : 0.22 }
   ]
 
   return (
@@ -2354,6 +2376,7 @@ export default function Universe({
         cameraZRef={cameraZRef}
         loaded={loaded}
         isLight={isLight}
+        isMobile={isMobile}
         reducedMotion={reducedMotion}
       />
       <GlowingParticleHaloRing

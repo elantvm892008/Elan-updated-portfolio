@@ -136,7 +136,7 @@ export default function App() {
 
   const [webglReady] = useState(() => isWebGLAvailable())
   const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+    typeof window !== 'undefined' ? window.innerWidth < 900 : false
   )
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
@@ -165,7 +165,7 @@ export default function App() {
     const onMotion = (e) => setReducedMotion(e.matches)
     mq.addEventListener('change', onMotion)
 
-    const onResize = () => setIsMobile(window.innerWidth < 768)
+    const onResize = () => setIsMobile(window.innerWidth < 900)
     window.addEventListener('resize', onResize, { passive: true })
 
     const onVis = () => setIsTabHidden(document.hidden)
@@ -378,10 +378,10 @@ export default function App() {
     e.currentTarget.style.transform = 'translate3d(0, 0, 0)'
   }
 
-  const heroVis = 1 - clamp01(scrollP / 0.065)
-  const aboutVis = stageEnvelope(scrollP, 0.095, 0.115, 0.175, 0.21)
+  const heroVis = 1 - clamp01((scrollP - 0.01) / 0.07)
+  const aboutVis = stageEnvelope(scrollP, 0.07, 0.095, 0.19, 0.225)
   const workEnvelopes = WORK_STOPS.map((stop) =>
-    stageEnvelope(scrollP, stop - 0.03, stop - 0.01, stop + 0.025, stop + 0.045)
+    stageEnvelope(scrollP, stop - 0.032, stop - 0.012, stop + 0.024, stop + 0.044)
   )
   const bestWorkIdx = workEnvelopes.reduce(
     (best, v, idx) => (v > workEnvelopes[best] ? idx : best),
@@ -390,10 +390,10 @@ export default function App() {
   const workVis = workEnvelopes[bestWorkIdx]
   const activeProject = projects[bestWorkIdx]
 
-  const skillsVis = stageEnvelope(scrollP, 0.59, 0.61, 0.665, 0.705)
-  const metricsVis = stageEnvelope(scrollP, 0.71, 0.735, 0.775, 0.81)
+  const skillsVis = stageEnvelope(scrollP, 0.57, 0.595, 0.675, 0.71)
+  const metricsVis = stageEnvelope(scrollP, 0.695, 0.725, 0.785, 0.818)
 
-  const certificatesVis = stageEnvelope(scrollP, 0.815, 0.838, 0.905, 0.928)
+  const certificatesVis = stageEnvelope(scrollP, 0.808, 0.83, 0.908, 0.932)
   const filteredCerts =
     certCategory === 'All'
       ? certificates
